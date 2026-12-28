@@ -34,7 +34,7 @@ SPECIMEN = os.path.join(ROOT, "specimen")
 UPSTREAM = "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/"
 SOURCES = ["Amiri-Regular.ttf", "Amiri-Bold.ttf", "OFL.txt"]
 
-VERSION = "1.000"
+VERSION = "1.100"
 COPYRIGHT = (
     "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri). "
     "Modifications Copyright 2026 The Diwani Hur Project Authors "
@@ -82,16 +82,24 @@ class Transform:
         return v * self.asc
 
 
-# Regular/Bold: readable diwani flavour. Jali: denser display cut ("jali"
-# diwani is the dense, stacked display form) built from the Bold master.
+# Four visibly distinct cuts, all OFL, from the same Amiri masters:
+#  * Diwani Hur (عادي)      readable everyday diwani: mild compression/bend
+#  * Diwani Hur Jali (جلي)  dense stacked display form: bold master, hard
+#                           compression, deep bowls, strongly hooked tops
+#  * Diwani Hur Rafie (رفيع) thin elegant cut: regular master, tall ascenders
+#  * Diwani Hur Sari (سريع)  fast cursive cut: strong back-slant, low line
 STYLES = [
     # src, family, style, arabic family, transform
     ("Amiri-Regular.ttf", "Diwani Hur", "Regular", "ديواني حُرّ",
-     Transform(compress=0.80, slant=0.09, bend=0.15, asc=0.90, desc=1.20)),
+     Transform(compress=0.86, slant=0.05, bend=0.09, asc=0.95, desc=1.13)),
     ("Amiri-Bold.ttf", "Diwani Hur", "Bold", "ديواني حُرّ",
-     Transform(compress=0.80, slant=0.09, bend=0.15, asc=0.90, desc=1.20)),
-    ("Amiri-Bold.ttf", "Diwani Hur Jali", "Regular", "ديواني حُرّ جلي",
-     Transform(compress=0.72, slant=0.12, bend=0.22, asc=0.88, desc=1.26)),
+     Transform(compress=0.86, slant=0.05, bend=0.09, asc=0.95, desc=1.13)),
+    ("Amiri-Bold.ttf", "Diwani Hur Jali", "Bold", "ديواني حُرّ جلي",
+     Transform(compress=0.68, slant=0.14, bend=0.26, asc=0.86, desc=1.30)),
+    ("Amiri-Regular.ttf", "Diwani Hur Rafie", "Regular", "ديواني حُرّ رفيع",
+     Transform(compress=0.76, slant=0.12, bend=0.24, asc=0.99, desc=1.18)),
+    ("Amiri-Regular.ttf", "Diwani Hur Sari", "Regular", "ديواني حُرّ سريع",
+     Transform(compress=0.82, slant=0.17, bend=0.18, asc=0.88, desc=1.22)),
 ]
 
 
@@ -269,11 +277,45 @@ def specimen(ttfs):
     print("specimen:", out)
 
 
+def comparison(ttfs):
+    """Same phrase in every cut, labelled — the visible-difference proof."""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1900, 1620
+    img = Image.new("RGB", (W, H), (250, 246, 238))
+    d = ImageDraw.Draw(img)
+    ink, accent, muted = (38, 32, 26), (146, 64, 14), (120, 105, 88)
+    phrase = "الخطُّ الديوانيُّ خطُّ الدواوينِ والفرماناتِ السلطانية"
+    rows = [
+        (ttfs[0], "عادي — Diwani Hur Regular"),
+        (ttfs[1], "عادي عريض — Diwani Hur Bold"),
+        (ttfs[2], "جلي — Diwani Hur Jali Bold (كثيف مكدّس)"),
+        (ttfs[3], "رفيع — Diwani Hur Rafie (نحيف طويل الصواعد)"),
+        (ttfs[4], "سريع — Diwani Hur Sari (ميل شديد)"),
+    ]
+    y = 60
+    d.text((W - 90, y), "مقارنة نسخ ديواني حُرّ — الجملة نفسها بكل نسخة",
+           font=ImageFont.truetype(ttfs[1], 52), fill=accent, anchor="ra",
+           direction="rtl", language="ar")
+    y += 130
+    for path, label in rows:
+        d.text((W - 90, y), label, font=ImageFont.truetype(ttfs[0], 40),
+               fill=muted, anchor="ra", direction="rtl", language="ar")
+        y += 62
+        d.text((W - 90, y), phrase, font=ImageFont.truetype(path, 88),
+               fill=ink, anchor="ra", direction="rtl", language="ar")
+        y += 208
+        d.line([(90, y - 28), (W - 90, y - 28)], fill=(220, 208, 188), width=2)
+    out = os.path.join(SPECIMEN, "comparison.png")
+    img.save(out)
+    print("comparison:", out)
+
+
 def main():
     if "--fetch" in sys.argv or not os.path.exists(os.path.join(SRC, SOURCES[0])):
         fetch()
     ttfs = [build_one(*s) for s in STYLES]
     specimen(ttfs)
+    comparison(ttfs)
 
 
 if __name__ == "__main__":

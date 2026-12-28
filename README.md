@@ -1,5 +1,13 @@
 # ديواني حُرّ — Diwani Hur
 
+<!-- downloads:start -->
+## ⬇️ التحميل | Download
+
+- [⬇️ `diwani-font-v0.1.0.zip`](https://github.com/owlsfiles-ai/diwani-font/releases/download/v0.1.0/diwani-font-v0.1.0.zip)
+- [⬇️ `SHA256SUMS.txt`](https://github.com/owlsfiles-ai/diwani-font/releases/download/v0.1.0/SHA256SUMS.txt)
+- [صفحة الإصدارات | Releases](https://github.com/owlsfiles-ai/diwani-font/releases)
+<!-- downloads:end -->
+
 خط عربي عرضي حر بروح ديوانية، مرخّص بـ **SIL Open Font License 1.1**،
 قابل للاستخدام في جميع الحالات: التجاري، والتضمين في الوثائق والتطبيقات،
 والويب (`@font-face`)، وإعادة التوزيع والتعديل — بشرطي OFL: لا يُباع الخط
